@@ -1,0 +1,6 @@
+[Unit]
+Description=CPU overheating notification via libnotify
+
+[Service]
+Type=simple
+ExecStart=/home/tiniyo/bin/overheatnotify.zsh
