@@ -664,6 +664,17 @@ defaults write com.apple.Terminal ShowLineMarks -int 0
 # Don’t display the annoying prompt when quitting iTerm
 defaults write com.googlecode.iterm2 PromptOnQuit -bool false
 
+# Modern iTerm2 look: minimal tab style, top tab bar, no title bar accents
+# (the "Modern Dark" profile itself lives in
+# iterm/Library/Application Support/iTerm2/DynamicProfiles/dotfiles.json
+# and is picked up automatically once that folder is stowed/symlinked into place)
+defaults write com.googlecode.iterm2 TabStyleWithAutomaticOption -int 5
+defaults write com.googlecode.iterm2 TabViewType -int 0
+defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "DA6A2E3E-58E7-4E5A-9A6E-3E0B7C9B2D3F"
+
+# Symlink the dynamic profile into ~/Library/Application Support/iTerm2/DynamicProfiles
+stow -t "$HOME" iterm
+
 ###############################################################################
 # Time Machine                                                                #
 ###############################################################################
