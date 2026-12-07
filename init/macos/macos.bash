@@ -788,6 +788,10 @@ defaults write com.google.Chrome.canary DisablePrintPreview -bool true
 defaults write com.google.Chrome PMPrintingExpandedStateForPrint2 -bool true
 defaults write com.google.Chrome.canary PMPrintingExpandedStateForPrint2 -bool true
 
+# Move windows by dragging anywhere on them with Ctrl+Cmd held down
+# https://mmazzarolo.com/blog/2022-04-16-drag-window-by-clicking-anywhere-on-macos/
+defaults write -g NSWindowShouldDragOnGesture -bool true
+
 ###############################################################################
 # GPGMail 2                                                                   #
 ###############################################################################
