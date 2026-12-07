@@ -1525,7 +1525,10 @@ xmap <Leader>ga   <Plug>(LiveEasyAlign)
 " ----------------------------------------------------------------------------
 " vim-github-dashboard
 " ----------------------------------------------------------------------------
-let g:github_dashboard = { 'username': $GITHUB_USER }
+" Set GITHUB_USER in your shell to use :GHDashboard
+if !empty($GITHUB_USER)
+  let g:github_dashboard = { 'username': $GITHUB_USER }
+endif
 
 " ----------------------------------------------------------------------------
 " indentLine

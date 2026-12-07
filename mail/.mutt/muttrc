@@ -134,7 +134,7 @@ set spoolfile = "+outlook/Inbox"
 source ~/.mutt/mailboxes
 folder-hook outlook/* source ~/.mutt/accounts/outlook
 folder-hook gmail/*     source ~/.mutt/accounts/gmail
-folder-hook penn/*     source ~/.mutt/accounts/penn
+folder-hook work/*     source ~/.mutt/accounts/work
 source ~/.mutt/accounts/outlook
 
 # Mailing lists

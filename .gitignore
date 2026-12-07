@@ -22,3 +22,6 @@ ssh/.ssh/authorized_keys
 ssh/.ssh/id_*
 ssh/.ssh/*.pem
 ssh/.ssh/known_hosts
+
+# Editor history, which records local paths
+vim/.vim/.netrwhist

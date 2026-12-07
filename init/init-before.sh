@@ -246,8 +246,6 @@ git update-index --untracked-cache
 #    curl -o .git/hooks/query-watchman https://raw.githubusercontent.com/git/git/master/templates/hooks--fsmonitor-watchman.sample
 #    git config core.fsmonitor .git/hooks/query-watchman
 
-# also this unrelated thing
-git config user.email "paulirish@chromium.org"
 
 
 ##############################################################################################################

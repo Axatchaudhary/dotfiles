@@ -1,6 +1,6 @@
 [general]
 ui=ttyui
-accounts = outlook,gmail,penn
+accounts = outlook,gmail,work
 pythonfile=~/.mutt/offlineimap.py
 fsync = False
 status_backend = sqlite
@@ -74,20 +74,20 @@ folderfilter = lambda folder: folder not in ['[Gmail]/Spam',
                                          '[Gmail]/All Mail',
 																				 'Bills',
 																				 'Phone',
-																				 'Penn',
+																				 'Work',
 																				 'Trash',
 																				 'Bijness',
 																				 '[Gmail]/Chats',
 																				 '[Gmail]/Important']
 
 
-[Account penn]
-localrepository = penn-Local
-remoterepository = penn-Remote
+[Account work]
+localrepository = work-Local
+remoterepository = work-Remote
 
-[Repository penn-Local]
+[Repository work-Local]
 type = Maildir
-localfolders = ~/.mutt/mail/penn
+localfolders = ~/.mutt/mail/work
 nametrans = lambda folder: {'drafts':  '[Gmail]/Drafts',
                             'sent':    '[Gmail]/Sent Mail',
                             'flagged': '[Gmail]/Starred',
@@ -96,10 +96,10 @@ nametrans = lambda folder: {'drafts':  '[Gmail]/Drafts',
 														'important': '[Gmail]/Important'
                            }.get(folder, folder)
 
-[Repository penn-Remote]
+[Repository work-Remote]
 type = Gmail
 remoteuser = you@example.com
-remotepasseval = get_pass("Penn")
+remotepasseval = get_pass("Work")
 realdelete = no
 maxconnections = 3
 sslcacertfile = /etc/ssl/certs/ca-certificates.crt
