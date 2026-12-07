@@ -1,6 +1,9 @@
 # Login environment ($PATH, language tooling)
 [[ -r ~/.profile ]] && source ~/.profile
 
+# Hide the "default interactive shell is now zsh" warning on macOS
+export BASH_SILENCE_DEPRECATION_WARNING=1
+
 # Enable history expansion with space
 # E.g. typing !!<space> will replace the !! with your last command
 bind Space:magic-space
@@ -30,8 +33,10 @@ shopt -s cmdhist
 # bash completion.
 # TODO: Test this for ubuntu and debian
 if  hash brew 2> /dev/null; then
-  if [[ -f "$(brew --prefix)/share/bash-completion/bash_completion" ]]; then
-    source "$(brew --prefix)/share/bash-completion/bash_completion";
+  if [[ -r "$(brew --prefix)/etc/profile.d/bash_completion.sh" ]]; then
+    # Ensure existing Homebrew v1 completions continue to work
+    export BASH_COMPLETION_COMPAT_DIR="$(brew --prefix)/etc/bash_completion.d"
+    source "$(brew --prefix)/etc/profile.d/bash_completion.sh"
   elif [[ -f /usr/share/bash-completion ]]; then
     source "/usr/share/bash-completion"
     source "$(brew --prefix)/etc/bash_completion.d/brew"
