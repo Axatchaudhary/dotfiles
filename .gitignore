@@ -1,3 +1,5 @@
+.DS_Store
+
 vscode/.config/Code\ -\ OSS/
 !vscode/.config/Code\ -\ OSS/User/settings.json
 nvim/.config/nvim/.netrwhist
@@ -9,6 +11,11 @@ gnupg/*
 
 mpd/.config/mpd/*
 !mpd/.config/mpd/mpd.conf
+
+nvim/.config/nvim/tags
+fish/.config/fish/fish_variables
+fish/.config/fish/private.fish
+mpv/.config/mpv/watch_later/
 
 # Top secret!
 ssh/.ssh/authorized_keys

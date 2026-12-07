@@ -1,0 +1,18 @@
+# Font
+font-family = JetBrains Mono
+font-size = 14
+
+# Transparency + blur
+background-opacity = 0.65
+background-blur = 40
+
+# Seamless tabs, blended into the titlebar
+macos-titlebar-style = tabs
+
+# Theme
+theme = TokyoNight
+
+# Padding
+window-padding-x = 12
+window-padding-y = 12
+window-padding-balance = true

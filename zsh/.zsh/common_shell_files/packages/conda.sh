@@ -1,1 +1,0 @@
-# [[ -f ~/anaconda3/bin/activate ]] && source ~/anaconda3/bin/activate

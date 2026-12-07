@@ -35,13 +35,17 @@ endif
 
 let s:darwin = has('mac')
 
+" Dedicated venv for the Neovim python provider (managed with uv, kept
+" separate from project venvs used for actual notebook kernels).
+let g:python3_host_prog = expand('~/.venvs/nvim/bin/python')
+
 " }}}
 " ============================================================================
 " VIM-PLUG BLOCK {{{
 " ============================================================================
 
 silent! if plug#begin('~/.local/share/nvim/plugged')
-execute pathogen#infect()
+
 " File/project management
 Plug 'scrooloose/nerdtree', { 'on': 'NERDTreeToggle' }
 augroup nerd_loader
@@ -91,6 +95,7 @@ if exists('##TextYankPost')
   Plug 'machakann/vim-highlightedyank'
   let g:highlightedyank_highlight_duration = 100
 endif
+
 Plug 'junegunn/vim-easy-align'
 " Plug 'junegunn/vim-emoji'
 Plug 'junegunn/vim-pseudocl' " dependency of vim-fnr
@@ -99,12 +104,13 @@ Plug 'junegunn/vim-slash' " enhanced in buffer search
 Plug 'junegunn/vim-peekaboo' " extends \" and @ in normal mode and <CTRL-R> in insert mode so you can see the contents of the registers
 Plug 'junegunn/vim-after-object' " Target text *after* the designated characters
 Plug 'justinmk/vim-sneak' " motion enhancement
+Plug 'easymotion/vim-easymotion'
 Plug 'vim-scripts/camelcasemotion', {'for': ['Java', 'Python', 'Go', 'C++']}
 Plug 'AndrewRadev/splitjoin.vim' " Split/join line(s) with gS and gJ
 " Plug 'ConradIrwin/vim-bracketed-paste'  " Automatic `:set paste`¬
 " Plug 'cohama/lexima.vim' " Automatically close brackets, quotes, etc
-Plug 'Shougo/deoplete.nvim', { 'do': ':UpdateRemotePlugins' }
-Plug 'deoplete-plugins/deoplete-jedi'
+" Plug 'Shougo/deoplete.nvim', { 'do': ':UpdateRemotePlugins' 
+" Plug 'deoplete-plugins/deoplete-jedi'
 " Plug 'deoplete-plugins/deoplete-go'
 " Plug 'Shougo/deoplete-clangx'
 " Plug 'tbodt/deoplete-tabnine', { 'do': './install.sh' }
@@ -138,16 +144,75 @@ Plug 'airblade/vim-gitgutter' " Git diff in signing column
 Plug 'dag/vim-fish'
 " Plug 'octol/vim-cpp-enhanced-highlight'
 " Plug 'lyuts/vim-rtags', { 'for': ['c', 'cpp'] }
-Plug 'python-mode/python-mode', { 'for': 'python', 'branch': 'develop' }
+" python-mode is unmaintained and crashes on load with modern Python (it
+" monkeypatches importlib.PathFinder.find_module, removed since Python 3.12) -
+" disabled; coc.nvim covers completion/LSP once node is installed.
+" Plug 'python-mode/python-mode', { 'for': 'python', 'branch': 'develop' }
+
+" Jupyter / notebooks
+Plug 'nvim-treesitter/nvim-treesitter', { 'do': ':TSUpdate' } " molten needs a python parser to export/import cell output
+Plug 'GCBallesteros/jupytext.nvim' " transparently edit .ipynb as plain text
+Plug '3rd/image.nvim' " render images/plots (kitty graphics protocol, works with Ghostty)
+Plug 'benlubas/molten-nvim', { 'do': ':UpdateRemotePlugins' } " run cells against a jupyter kernel
 
 " Lint
 Plug 'w0rp/ale'
 
-call plug#end()
 endif
+call plug#end()
 
-let g:pymode_python = 'python3'
-let g:pymode_rope = 1
+" g:pymode_* settings removed along with python-mode above
+
+" }}}
+" ============================================================================
+" JUPYTER / NOTEBOOKS {{{
+" ============================================================================
+
+lua << EOF
+-- pcall guards let init.vim still source cleanly on a fresh clone, before
+-- :PlugInstall has fetched these plugins.
+local ok_ts, ts_configs = pcall(require, 'nvim-treesitter.configs')
+if ok_ts then
+  ts_configs.setup({
+    ensure_installed = { "python" },
+    auto_install = true,
+    highlight = { enable = true },
+  })
+end
+
+local ok_jupytext, jupytext = pcall(require, 'jupytext')
+if ok_jupytext then
+  jupytext.setup({
+    style = "hydrogen", -- .ipynb <-> .py with `# %%` cell markers, plain python filetype
+    output_extension = "auto",
+    force_ft = nil,
+  })
+end
+
+local ok_image, image = pcall(require, 'image')
+if ok_image then
+  image.setup({
+    backend = "kitty", -- Ghostty implements the kitty graphics protocol
+    processor = "magick_cli",
+  })
+end
+EOF
+
+" Molten (interactive execution + inline output)
+let g:molten_image_provider = "image.nvim"
+let g:molten_auto_open_output = v:false
+let g:molten_wrap_output = v:true
+let g:molten_virt_text_output = v:true
+let g:molten_virt_lines_off_by_1 = v:true
+
+nnoremap <silent> <localleader>mi :MoltenInit<CR>
+nnoremap <silent> <localleader>e :MoltenEvaluateOperator<CR>
+nnoremap <silent> <localleader>rl :MoltenEvaluateLine<CR>
+nnoremap <silent> <localleader>rr :MoltenReevaluateCell<CR>
+vnoremap <silent> <localleader>r :<C-u>MoltenEvaluateVisual<CR>gv
+nnoremap <silent> <localleader>md :MoltenDelete<CR>
+nnoremap <silent> <localleader>oh :MoltenHideOutput<CR>
+nnoremap <silent> <localleader>os :noautocmd MoltenEnterOutput<CR>
 
 " }}}
 " ============================================================================
@@ -976,54 +1041,54 @@ command! GP TX git push
 " ----------------------------------------------------------------------------
 " EX | chmod +x
 " ----------------------------------------------------------------------------
-" command! EX if !empty(expand('%'))
-"          \|   write
-"          \|   call system('chmod +x '.expand('%'))
-"          \|   silent e
-"          \| else
-"          \|   echohl WarningMsg
-"          \|   echo 'Save the file first'
-"          \|   echohl None
-"          \| endif
+command! EX if !empty(expand('%'))
+         \|   write
+         \|   call system('chmod +x '.expand('%'))
+         \|   silent e
+         \| else
+         \|   echohl WarningMsg
+         \|   echo 'Save the file first'
+         \|   echohl None
+         \| endif
 
 " ----------------------------------------------------------------------------
 " Profile
 " ----------------------------------------------------------------------------
-" function! s:profile(bang)
-"   if a:bang
-"     profile pause
-"     noautocmd qall
-"   else
-"     profile start /tmp/profile.log
-"     profile func *
-"     profile file *
-"   endif
-" endfunction
-" command! -bang Profile call s:profile(<bang>0)
+function! s:profile(bang)
+  if a:bang
+    profile pause
+    noautocmd qall
+  else
+    profile start /tmp/profile.log
+    profile func *
+    profile file *
+  endif
+endfunction
+command! -bang Profile call s:profile(<bang>0)
 
 " ----------------------------------------------------------------------------
 " call LSD()
 " ----------------------------------------------------------------------------
-" function! LSD()
-"   syntax clear
+function! LSD()
+  syntax clear
 
-"   for i in range(16, 255)
-"     execute printf('highlight LSD%s ctermfg=%s', i - 16, i)
-"   endfor
+  for i in range(16, 255)
+    execute printf('highlight LSD%s ctermfg=%s', i - 16, i)
+  endfor
 
-"   let block = 4
-"   for l in range(1, line('$'))
-"     let c = 1
-"     let max = len(getline(l))
-"     while c < max
-"       let stride = 4 + reltime()[1] % 8
-"       execute printf('syntax region lsd%s_%s start=/\%%%sl\%%%sc/ end=/\%%%sl\%%%sc/ contains=ALL', l, c, l, c, l, min([c + stride, max]))
-"       let rand = abs(reltime()[1] % (256 - 16))
-"       execute printf('hi def link lsd%s_%s LSD%s', l, c, rand)
-"       let c += stride
-"     endwhile
-"   endfor
-" endfunction
+  let block = 4
+  for l in range(1, line('$'))
+    let c = 1
+    let max = len(getline(l))
+    while c < max
+      let stride = 4 + reltime()[1] % 8
+      execute printf('syntax region lsd%s_%s start=/\%%%sl\%%%sc/ end=/\%%%sl\%%%sc/ contains=ALL', l, c, l, c, l, min([c + stride, max]))
+      let rand = abs(reltime()[1] % (256 - 16))
+      execute printf('hi def link lsd%s_%s LSD%s', l, c, rand)
+      let c += stride
+    endwhile
+  endfor
+endfunction
 
 
 " ----------------------------------------------------------------------------
@@ -1069,18 +1134,18 @@ call s:map_change_option('b', 'background',
 " ----------------------------------------------------------------------------
 " <Leader>?/! | Google it / Feeling lucky
 " ----------------------------------------------------------------------------
-" function! s:goog(pat, lucky)
-"   let q = '"'.substitute(a:pat, '["\n]', ' ', 'g').'"'
-"   let q = substitute(q, '[[:punct:] ]',
-"        \ '\=printf("%%%02X", char2nr(submatch(0)))', 'g')
-"   call system(printf('open "https://www.google.com/search?%sq=%s"',
-"                    \ a:lucky ? 'btnI&' : '', q))
-" endfunction
+function! s:goog(pat, lucky)
+  let q = '"'.substitute(a:pat, '["\n]', ' ', 'g').'"'
+  let q = substitute(q, '[[:punct:] ]',
+       \ '\=printf("%%%02X", char2nr(submatch(0)))', 'g')
+  call system(printf('open "https://www.google.com/search?%sq=%s"',
+                   \ a:lucky ? 'btnI&' : '', q))
+endfunction
 
-" nnoremap <leader>? :call <SID>goog(expand("<cWORD>"), 0)<cr>
-" nnoremap <leader>! :call <SID>goog(expand("<cWORD>"), 1)<cr>
-" xnoremap <leader>? "gy:call <SID>goog(@g, 0)<cr>gv
-" xnoremap <leader>! "gy:call <SID>goog(@g, 1)<cr>gv
+nnoremap <leader>? :call <SID>goog(expand("<cWORD>"), 0)<cr>
+nnoremap <leader>! :call <SID>goog(expand("<cWORD>"), 1)<cr>
+xnoremap <leader>? "gy:call <SID>goog(@g, 0)<cr>gv
+xnoremap <leader>! "gy:call <SID>goog(@g, 1)<cr>gv
 
 
 " }}}
@@ -1411,7 +1476,7 @@ command! -nargs=1 -bar Grep execute 'silent! grep! <q-args>' | redraw! | copen
 " vim-after-object
 " ----------------------------------------------------------------------------
 silent! if has_key(g:plugs, 'vim-after-object')
-  autocmd VimEnter * silent! call after_object#enable('=', ':', '#', ' ', '|')
+  autocmd VimEnter * silent! call after_object#enable('=', ':', '#', ' ', '|', "'", '"')
 endif
 
 " ----------------------------------------------------------------------------
@@ -1754,26 +1819,7 @@ nnoremap <leader>b :Buffers<CR>
 " nnoremap <leader>fgg Commits<CR>
 " nnoremap <leader>fcb BCommits<CR>
 
-" }}}
-" ============================================================================
-" EasyMotion {{{
-" ============================================================================
-" let g:EasyMotion_do_mapping = 0 " Disable default mappings
 
-" Jump to anywhere you want with minimal keystrokes, with just one key binding.
-" `s{char}{label}`
-" nmap s <Plug>(easymotion-overwin-f)
-" or
-" `s{char}{char}{label}`
-" Need one more keystroke, but on average, it may be more comfortable.
-" nmap s <Plug>(easymotion-overwin-f2)
-
-" Turn on case-insensitive feature
-let g:EasyMotion_smartcase = 1
-
-" JK motions: Line motions
-" map <Leader>j <Plug>(easymotion-j)
-" map <Leader>k <Plug>(easymotion-k)
 " }}}
 " ============================================================================
 " AUTOCMD {{{
@@ -1850,7 +1896,7 @@ endif
 " ============================================================================
 
 let g:sneak#label = 1
-let g:deoplete#enable_at_startup = 1
+" let g:deoplete#enable_at_startup = 1
 
 " let g:LanguageClient_serverCommands = {
 "     \ 'rust': ['~/.cargo/bin/rustup', 'run', 'stable', 'rls'],
