@@ -10,7 +10,19 @@ You can copy your dotfiles on new systems, and the relevant programs will work a
 ## Programs included:
 Just have a look at names of directories in the root of this repo
 
-##Screenshots
+## Usage
+Each directory is a [GNU Stow](https://www.gnu.org/software/stow/) package that mirrors `$HOME`. From the root of this repo, link the ones you want:
+
+```bash
+stow --target="$HOME" bash nvim tmux
+stow --target="$HOME" ghostty iterm # macOS
+```
+
+Stow refuses to overwrite existing files, so move those aside first. `init/` is not a package; it holds setup scripts, such as `init/macos/macos.bash` for macOS defaults.
+
+Neovim undo, swap and backup files are deliberately not tracked, since they contain the contents of files you have edited.
+
+## Screenshots
 todo
 
 ## References

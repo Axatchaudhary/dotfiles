@@ -1,3 +1,5 @@
+.DS_Store
+
 vscode/.config/Code\ -\ OSS/
 !vscode/.config/Code\ -\ OSS/User/settings.json
 nvim/.config/nvim/.netrwhist
